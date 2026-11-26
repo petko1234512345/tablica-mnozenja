@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablica množenja</title>
+<style>
+  :root{--bg:#0F172A;--card:#1E293B;--card2:#273449;--rub:#334155;--text:#E2E8F0;--siva:#94A3B8;
+        --lime:#A3E635;--zelena:#22C55E;--crvena:#F87171;--zuta:#FACC15;--plava:#38BDF8;--nar:#F59E0B}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+       display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden}
+  button{font:inherit;cursor:pointer;border:0;border-radius:8px}
+  button:disabled{cursor:default;opacity:.45}
+  .skriven{display:none!important}
+  main{width:100%;max-width:880px;flex:1;display:flex;flex-direction:column;align-items:center;padding:0 16px}
+
+  /* izbornik */
+  nav{width:100%;background:var(--card);display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+  nav button{background:none;color:var(--text);padding:10px 16px;font-size:14px;border-radius:0}
+  nav button:hover{background:var(--card2)}
+
+  /* početni zaslon */
+  h1{color:var(--lime);font-size:clamp(28px,6vw,44px);margin:28px 0 0;text-align:center;letter-spacing:1px}
+  .pod{color:var(--siva);margin:4px 0 22px;text-align:center}
+  .kartice{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  .kartica{background:var(--card);border:1px solid var(--rub);border-radius:12px;padding:18px 22px;width:270px;
+           text-align:left;color:var(--text);transition:.15s}
+  .kartica:hover,.kartica:focus{background:var(--card2);outline:none}
+  .kartica .crta{height:4px;border-radius:2px;margin-bottom:12px}
+  .kartica b{display:block;font-size:20px}
+  .kartica span{color:var(--siva);font-size:14px}
+  .kartica .rek{display:block;margin-top:10px;font-weight:700;font-size:14px}
+  .rezultat{background:var(--card);border:1px solid var(--rub);border-radius:12px;padding:16px 24px;margin-bottom:20px;
+            display:flex;gap:30px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .rezultat .broj{font-size:46px;font-weight:800;color:var(--lime);line-height:1}
+  .rezultat .mali{color:var(--siva);font-size:13px}
+  .razlog{color:var(--crvena);font-weight:700;font-size:17px}
+  .zadnji{font-size:24px;font-weight:700}
+  .tocno{color:var(--zelena)}
+  .gumb{background:var(--lime);color:var(--bg);font-weight:700;padding:9px 18px;margin-top:10px}
+  .gumb:hover{background:#BEF264}
+  .natpis{width:100%;overflow:hidden;white-space:nowrap;color:var(--zuta);font-size:18px;padding:14px 0;margin-top:auto}
+  .natpis div{display:inline-block;white-space:pre;animation:klizi 14s linear infinite}
+  @keyframes klizi{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .autor{position:fixed;top:-60px;left:50%;transform:translateX(-50%);background:var(--card);color:var(--lime);
+         padding:10px 18px;border-radius:0 0 10px 10px;transition:top .5s;z-index:5;white-space:nowrap}
+  .autor.vidljiv{top:0}
+
+  /* igra */
+  .traka-vrh{width:100%;display:flex;align-items:center;justify-content:space-between;background:var(--card);
+             padding:10px 16px;border-radius:0 0 10px 10px}
+  .traka-vrh b{font-size:16px}
+  .traka-vrh .desno{display:flex;align-items:center;gap:12px;color:var(--siva);font-size:14px}
+  .povrat{background:none;color:var(--text);padding:6px 10px}
+  .povrat:hover{background:var(--card2)}
+  .cipovi{display:flex;gap:4px;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:14px}
+  .cipovi span{color:var(--siva);font-size:14px;margin-right:6px}
+  .cip{background:var(--card2);color:var(--text);font-weight:700;min-width:38px;padding:5px 8px}
+  .cip.da{background:var(--plava);color:var(--bg)}
+  .stat{width:100%;display:flex;justify-content:space-between;margin-top:14px;padding:0 8px}
+  .stat .lijevo{color:var(--siva);font-size:16px}
+  .stat .desno{color:var(--lime);font-weight:700;font-size:18px}
+  .zadatak{width:100%;background:var(--card);border:1px solid var(--rub);border-radius:12px;padding:18px 10px;margin-top:10px;
+           display:flex;flex-direction:column;align-items:center}
+  .jednadzba{display:flex;align-items:center;justify-content:center;font-size:clamp(42px,10vw,72px);font-weight:800}
+  .jednadzba .n{color:var(--lime);min-width:1.3em;text-align:center}
+  .jednadzba .op{margin:0 .2em}
+  .unos{width:2.6em;font:inherit;color:var(--lime);background:var(--card2);border:2px solid var(--rub);border-radius:10px;
+        text-align:center;outline:none}
+  .unos:focus{border-color:var(--lime)}
+  .unos:disabled{background:var(--card)}
+  .ponude{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .ponuda{background:var(--card2);color:var(--text);font-size:30px;font-weight:800;min-width:96px;padding:10px 14px}
+  .ponuda:hover:not(:disabled){background:var(--rub)}
+  .ponuda.dobro{background:var(--zelena);color:var(--bg);opacity:1}
+  .vrijeme{width:min(460px,90%);height:14px;background:var(--card2);border-radius:7px;margin-top:18px;overflow:hidden}
+  .vrijeme div{height:100%;width:0;background:var(--zelena);transition:width .3s linear}
+  .poruka{min-height:34px;font-size:20px;font-weight:700;margin-top:8px;text-align:center}
+  .dolje{display:flex;gap:18px;margin-top:6px;flex-wrap:wrap;justify-content:center}
+  .kreni{background:var(--lime);color:var(--bg);font-size:24px;font-weight:800;padding:12px 44px;letter-spacing:3px}
+  .kreni:hover:not(:disabled){background:#BEF264}
+  .joker{background:var(--nar);color:var(--bg);font-size:19px;font-weight:800;padding:12px 22px}
+  .joker:hover:not(:disabled){background:#FBBF24}
+  @media (max-width:520px){.ponuda{min-width:64px;font-size:24px;padding:8px 10px}.ponude{gap:8px}
+    .kreni{padding:12px 28px;font-size:20px}.joker{font-size:16px}}
+  .pomoc{color:#64748B;font-size:13px;margin:auto 0 12px;padding-top:14px;text-align:center}
+</style>
+</head>
+<body>
+<nav>
+  <button data-akcija="upis">Množenje-upis</button>
+  <button data-akcija="odabir">Množenje-odabir</button>
+  <button data-akcija="autor">O programu</button>
+</nav>
+<div class="autor" id="autor">Program napravio: Petko Radulović, dipl.ing.</div>
+
+<!-- početni zaslon -->
+<main id="pocetni">
+  <h1>TABLICA MNOŽENJA</h1>
+  <p class="pod">Koliko zadataka zaredom možeš riješiti?</p>
+  <div class="rezultat skriven" id="rezultat">
+    <div>
+      <div class="mali">Rezultat</div>
+      <div class="broj" id="r-broj">0</div>
+      <div class="mali" id="r-rekord" style="color:var(--zuta);font-weight:700"></div>
+    </div>
+    <div>
+      <div class="razlog" id="r-razlog"></div>
+      <div class="zadnji" id="r-zadnji"></div>
+      <div class="tocno" id="r-tocno"></div>
+      <button class="gumb" id="r-ponovno">Igraj ponovno &rarr;</button>
+    </div>
+  </div>
+  <div class="kartice">
+    <button class="kartica" data-akcija="upis"><div class="crta" style="background:var(--plava)"></div>
+      <b>Množenje – upis</b><span>Sam upiši rezultat</span><span class="rek" style="color:var(--plava)" id="rek-upis"></span></button>
+    <button class="kartica" data-akcija="odabir"><div class="crta" style="background:var(--zuta)"></div>
+      <b>Množenje – odabir</b><span>Odaberi točan od 4 odgovora</span><span class="rek" style="color:var(--zuta)" id="rek-odabir"></span></button>
+  </div>
+  <div class="natpis"><div id="natpis"></div></div>
+</main>
+
+<!-- igra -->
+<main id="igra" class="skriven">
+  <div class="traka-vrh">
+    <b id="g-naslov">TABLICA MNOŽENJA</b>
+    <div class="desno"><span id="g-rekord"></span><button class="povrat" id="g-povrat">&larr; Povrat</button></div>
+  </div>
+  <div class="cipovi" id="cipovi"><span>Množi se s:</span></div>
+  <div class="stat"><span class="lijevo" id="g-zadatak">Pritisni KRENI!</span><span class="desno" id="g-tocnih">Točnih: 0</span></div>
+  <div class="zadatak">
+    <div class="jednadzba">
+      <span class="n" id="g-a">?</span><span class="op">·</span><span class="n" id="g-b">?</span><span class="op">=</span>
+      <input class="unos" id="g-unos" inputmode="numeric" maxlength="3" autocomplete="off" disabled>
+      <span class="n skriven" id="g-c">?</span>
+    </div>
+    <div class="ponude skriven" id="ponude"></div>
+    <div class="vrijeme"><div id="g-vrijeme"></div></div>
+  </div>
+  <div class="poruka" id="g-poruka"></div>
+  <div class="dolje">
+    <button class="kreni" id="g-kreni">KRENI!</button>
+    <button class="joker" id="g-joker" disabled>&#9733; JOKER</button>
+  </div>
+  <div class="pomoc" id="g-pomoc"></div>
+</main>
+
+<script>
+/* TABLICA MNOŽENJA – web inačica programa Petka Radulovića.
+   Pravila kao u Delphi/Python programu: vrijeme se skraćuje svakih 5 točnih,
+   jedna pogreška/prazan odgovor/isteklo vrijeme završava igru, joker jednom u 5 zadataka. */
+const TAKT_MS = 300;
+const $ = id => document.getElementById(id);
+
+// ---- pravila
+function prviBroj(){ const s = Math.floor(Math.random()*15); return ({11:10,12:9,13:8,14:7})[s] ?? s; }
+function korakVremena(t){ return t <= 5 ? 5 : 5*Math.min(9, Math.floor((t-1)/5)+1); }
+function ponudeni(c){
+  if (c > 2 && c < 100){
+    const o = [[c-2,c-1,c,c+1],[c,c-1,c+1,c+2],[c-1,c,c+1,c+2],[c+1,c-1,c,c+2],[c+2,c-1,c+1,c]];
+    return o[Math.floor(Math.random()*o.length)];
+  }
+  return [c+1,c,c+2,c+3];
+}
+
+// ---- spremanje rekorda i odabranih brojeva u pregledniku
+function ucitaj(){ try { return JSON.parse(localStorage.getItem('tablica') || '{}'); } catch(e){ return {}; } }
+function spremi(){ try { localStorage.setItem('tablica', JSON.stringify(post)); } catch(e){} }
+const post = Object.assign({rekordi:{upis:0, odabir:0}, brojevi:[]}, ucitaj());
+let odabrani = new Set(post.brojevi || []);
+
+// ---- zvuk (joker ponovno dostupan)
+function zvuk(){
+  try { const a = new (window.AudioContext||window.webkitAudioContext)(), o = a.createOscillator();
+        o.frequency.value = 1240; o.connect(a.destination); o.start(); o.stop(a.currentTime+0.15); } catch(e){}
+}
+
+// ---- početni zaslon
+let zadnji = null;
+function pocetni(){
+  $('igra').classList.add('skriven'); $('pocetni').classList.remove('skriven');
+  for (const n of ['upis','odabir']){ const r = post.rekordi[n]||0; $('rek-'+n).textContent = 'Rekord: ' + (r || '–'); }
+  if (zadnji){
+    const raz = {greska:'GREŠKA !!!', vrijeme:'ISTEKLO JE VRIJEME !!!', prazno:'ODGOVOR !?'};
+    $('rezultat').classList.remove('skriven');
+    $('r-broj').textContent = zadnji.tocnih;
+    $('r-rekord').textContent = zadnji.rekord && zadnji.tocnih > 0 ? '★ novi rekord!' : '';
+    $('r-razlog').textContent = raz[zadnji.razlog];
+    $('r-zadnji').textContent = `${zadnji.a} · ${zadnji.b} = ${zadnji.odgovor || '?'}`;
+    $('r-tocno').textContent = `Točno je: ${zadnji.a} · ${zadnji.b} = ${zadnji.a*zadnji.b}`;
+  }
+  stanje = 'pocetni';
+}
+$('natpis').textContent = 'T A B L I C A   M N O Ž E NJ A        '.repeat(12);
+$('r-ponovno').onclick = () => igra(zadnji.nacin);
+document.querySelectorAll('[data-akcija]').forEach(b => b.onclick = () => {
+  const a = b.dataset.akcija;
+  if (a === 'autor') $('autor').classList.toggle('vidljiv'); else igra(a);
+});
+
+// ---- igra
+let nacin, g, stanje = 'pocetni', vrijeme = 0, takt = null, ponuda = [];
+function cipovi(){
+  const k = $('cipovi'); k.querySelectorAll('button').forEach(b => b.remove());
+  for (const n of [1,2,3,4,5,6,7,8,9,10,'svi']){
+    const b = document.createElement('button');
+    b.className = 'cip' + ((n === 'svi' ? odabrani.size === 0 : odabrani.has(n)) ? ' da' : '');
+    b.textContent = n === 'svi' ? 'Svi' : n;
+    b.disabled = stanje === 'zadatak';
+    b.onclick = () => { if (stanje === 'zadatak') return;
+      if (n === 'svi') odabrani.clear(); else odabrani.has(n) ? odabrani.delete(n) : odabrani.add(n);
+      post.brojevi = [...odabrani]; spremi(); cipovi(); };
+    k.appendChild(b);
+  }
+}
+function igra(n){
+  nacin = n; zaustavi();
+  g = {broj:0, tocnih:0, jokerIskoristen:false, a:null, b:null};
+  stanje = 'ceka'; vrijeme = 0;
+  $('pocetni').classList.add('skriven'); $('igra').classList.remove('skriven'); $('autor').classList.remove('vidljiv');
+  $('g-naslov').textContent = 'TABLICA MNOŽENJA – ' + (n === 'upis' ? 'UPIS' : 'ODABIR');
+  $('g-unos').classList.toggle('skriven', n !== 'upis');
+  $('g-c').classList.toggle('skriven', n === 'upis');
+  $('ponude').classList.toggle('skriven', n === 'upis');
+  $('g-pomoc').textContent = 'Enter = KRENI / provjeri' + (n === 'upis' ? '' : ',   tipke 1–4 = odgovor') + ',   Esc = povrat';
+  $('g-a').textContent = $('g-b').textContent = $('g-c').textContent = '?';
+  $('g-unos').value = ''; $('g-unos').disabled = true;
+  $('ponude').innerHTML = '';
+  for (let i = 0; i < 4; i++){ const b = document.createElement('button'); b.className = 'ponuda'; b.disabled = true;
+    b.onclick = () => odaberi(i); $('ponude').appendChild(b); }
+  poruka(''); traka(); osvjezi(); cipovi();
+  $('g-kreni').disabled = false; $('g-joker').disabled = true; $('g-kreni').focus();
+}
+function osvjezi(){
+  $('g-zadatak').textContent = g.broj ? 'Zadatak ' + g.broj : 'Pritisni KRENI!';
+  $('g-tocnih').textContent = 'Točnih: ' + g.tocnih;
+  const r = post.rekordi[nacin] || 0; $('g-rekord').textContent = r ? 'Rekord: ' + r : '';
+}
+function poruka(t, boja){ $('g-poruka').textContent = t; $('g-poruka').style.color = boja || 'var(--zelena)'; }
+function traka(){
+  const u = Math.min(vrijeme,100);
+  $('g-vrijeme').style.width = u + '%';
+  $('g-vrijeme').style.background = u < 50 ? 'var(--zelena)' : u < 80 ? 'var(--zuta)' : 'var(--crvena)';
+}
+function noviZadatak(){
+  if (stanje !== 'ceka') return;
+  g.broj++;
+  let vracen = false;
+  if (g.broj > 1 && (g.broj-1) % 5 === 0 && g.jokerIskoristen){ g.jokerIskoristen = false; vracen = true; }
+  g.a = prviBroj();
+  const br = [...odabrani];
+  g.b = br.length ? br[Math.floor(Math.random()*br.length)] : Math.floor(Math.random()*11);
+  if (vracen){ zvuk(); poruka('★ Joker je ponovno dostupan!', 'var(--nar)'); } else poruka('');
+  $('g-a').textContent = g.a; $('g-b').textContent = g.b;
+  stanje = 'zadatak'; cipovi();
+  $('g-kreni').disabled = true; $('g-joker').disabled = g.jokerIskoristen;
+  if (nacin === 'upis'){ const u = $('g-unos'); u.disabled = false; u.value = ''; u.focus(); }
+  else {
+    ponuda = ponudeni(g.a*g.b); $('g-c').textContent = '?';
+    [...$('ponude').children].forEach((b,i) => { b.textContent = ponuda[i]; b.disabled = false; b.classList.remove('dobro'); });
+    document.activeElement && document.activeElement.blur();
+  }
+  osvjezi(); vrijeme = 0; traka();
+  takt = setTimeout(tik, TAKT_MS);
+}
+function tik(){
+  takt = null; if (stanje !== 'zadatak') return;
+  vrijeme += korakVremena(g.tocnih); traka();
+  if (vrijeme >= 100) kraj('vrijeme', nacin === 'upis' ? $('g-unos').value : '');
+  else takt = setTimeout(tik, TAKT_MS);
+}
+function zaustavi(){ if (takt){ clearTimeout(takt); takt = null; } }
+function provjeri(){
+  if (stanje !== 'zadatak') return;
+  const t = $('g-unos').value.trim();
+  if (!t){ kraj('prazno',''); return; }
+  odgovor(parseInt(t,10), t);
+}
+function odaberi(i){ if (stanje === 'zadatak' && nacin === 'odabir') odgovor(ponuda[i], String(ponuda[i])); }
+function odgovor(br, tekst){
+  if (br === g.a*g.b){ g.tocnih++; tocno(tekst, false); } else kraj('greska', tekst);
+}
+function tocno(tekst, joker){
+  zaustavi(); stanje = 'ceka';
+  $('g-joker').disabled = true;
+  if (nacin === 'upis'){ if (joker) $('g-unos').value = tekst; $('g-unos').disabled = true; }
+  else { $('g-c').textContent = tekst;
+    [...$('ponude').children].forEach((b,i) => { if (String(ponuda[i]) === tekst) b.classList.add('dobro'); b.disabled = true; }); }
+  poruka(joker ? '★ Joker: ' + tekst : '✓  OK!  Točno!', joker ? 'var(--nar)' : 'var(--zelena)');
+  $('g-kreni').disabled = false; cipovi(); $('g-kreni').focus(); osvjezi();
+}
+function joker(){
+  if (stanje !== 'zadatak' || g.jokerIskoristen) return;
+  g.jokerIskoristen = true; g.tocnih++; tocno(String(g.a*g.b), true);
+}
+function kraj(razlog, odg){
+  zaustavi(); stanje = 'kraj';
+  const rekord = g.tocnih > (post.rekordi[nacin] || 0);
+  if (rekord){ post.rekordi[nacin] = g.tocnih; spremi(); }
+  zadnji = {nacin, tocnih:g.tocnih, razlog, a:g.a, b:g.b, odgovor:odg, rekord};
+  pocetni();
+}
+$('g-kreni').onclick = noviZadatak;
+$('g-joker').onclick = joker;
+$('g-povrat').onclick = () => { zaustavi(); pocetni(); };
+$('g-unos').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,3); });
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && stanje !== 'pocetni'){ zaustavi(); pocetni(); return; }
+  if (e.key === 'Enter'){
+    e.preventDefault();
+    if (stanje === 'pocetni'){ if (zadnji) igra(zadnji.nacin); }
+    else if (stanje === 'ceka') noviZadatak();
+    else if (stanje === 'zadatak' && nacin === 'upis') provjeri();
+    return;
+  }
+  if (stanje === 'zadatak' && nacin === 'odabir' && ['1','2','3','4'].includes(e.key)) odaberi(+e.key-1);
+});
+
+pocetni();
+</script>
+</body>
+</html>
